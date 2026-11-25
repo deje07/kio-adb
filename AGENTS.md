@@ -1,8 +1,10 @@
 # kio-adb
 
-This project is a KDE Frameworks 6 KIO worker that exposes Android devices over ADB. The worker implementation and protocol metadata live in `src/`. Integration tests live in `tests/`, and Debian packaging lives in `deb/`.
+KDE Frameworks 6 KIO worker for Android devices over ADB. Worker and protocol metadata are in `src/`, integration tests in `tests/`, and Debian packaging in `deb/`.
 
 ## Build and test
+
+For routine validation, build and run the mock-ADB integration suite. It requires no Android device.
 
 ```sh
 cmake -S . -B build -DKIO_ADB_EMULATOR_TEST=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=1
@@ -10,19 +12,26 @@ cmake --build build --parallel
 ctest --test-dir build --output-on-failure -E '^adb-emulator-'
 ```
 
-The last command runs the mock-ADB integration tests and requires no Android device. Use these tests for routine validation.
+For emulator tests, install Android Emulator and Platform-Tools in the SDK and explicitly select a disposable Android Virtual Device (AVD). Each test boots headlessly with `-wipe-data`, erases the AVD's user data, and shuts down the emulator on exit.
 
-Emulator tests start the selected AVD with `-wipe-data`, which erases its user data. Run them only against a disposable test AVD and select it explicitly with `KIO_ADB_TEST_AVD`.
+```sh
+ANDROID_SDK=/path/to/sdk KIO_ADB_TEST_AVD=test-avd \
+    ctest --test-dir build --output-on-failure -R '^adb-emulator-'
+```
 
-## Changes to the worker
+If console port 5580 is occupied, set `KIO_ADB_TEST_PORT` to a free even port from 5554 to 5682 with the next port also free for ADB.
 
-- Exercise behavior changes through KIO jobs. Add cases to the mock-ADB tests when they can reproduce the behavior.
-- For transfer changes, cover the affected direction and check file contents as well as progress or errors.
-- For path-handling changes, cover filenames with spaces or quotes. Reuse the existing remote-shell quoting helper and preserve device selection through the `adb://` URL.
-- When examining solutions to a problem, try to avoid or minimize external dependencies. If external dependencies are not avoidable, also mention them in the packaging files, but always ask me if introducing a new dependency is allowed.
+For a manual smoke test in Dolphin, open a device under `adb:/` and create a folder under `Download/`. Upload a nonempty file and a zero-byte file, download both to a different local folder, and compare them with the originals. Repeat an upload to check the overwrite prompt, then rename and delete both remote files and remove the empty folder.
 
-## GitGub Issue handling
+## Worker changes
 
-- When starting to fix a GitHub issue, make sure it gets assigned to me. Also, create a new branch according to git-flow naming, and associate the issue with that branch.
-- When fixing issues, create new tests if necessary, run the whole test suite, and if successful, commit the changes automatically.
-- When done, create a merge request.
+- Test behavior through KIO jobs and add mock-ADB cases where they can reproduce it.
+- For transfers, test the affected direction and verify contents plus progress or errors.
+- For path handling, cover filenames with spaces or quotes, reuse the remote-shell quoting helper, and preserve device selection via `adb://` URLs.
+- Minimize external dependencies. Ask before adding one and document it in the packaging files.
+
+## GitHub workflow
+
+- When starting a fix, assign the issue to the user and link it to a new git-flow branch.
+- Add tests as needed, run the full suite, commit automatically if it passes, and open a pull request.
+- Include only changes in release notes.
