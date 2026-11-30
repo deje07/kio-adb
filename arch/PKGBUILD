@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: 0BSD
+# Maintainer: Gabor Szecsi <deje07@gmail.com>
+
+pkgname=kio-adb
+pkgver=0.5.0
+pkgrel=1
+pkgdesc='KDE KIO worker for Android devices over ADB'
+arch=('x86_64')
+url='https://github.com/deje07/kio-adb'
+license=('LGPL-2.0-or-later')
+depends=('android-tools' 'glibc' 'kio' 'libgcc' 'libstdc++' 'qt6-base')
+makedepends=('cmake' 'extra-cmake-modules')
+optdepends=('dolphin: browse Android devices in Dolphin')
+source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz")
+sha256sums=('5be9d962724e8dced489f4ac0b6f98abb133c670ebc93f360fadb27c3733f888')
+
+build() {
+  cmake -S "$pkgname-$pkgver" -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DKDE_INSTALL_LIBDIR=lib \
+    -DCMAKE_BUILD_TYPE=None \
+    -DKIO_ADB_EMULATOR_TEST=ON
+  cmake --build build --parallel
+}
+
+check() {
+  ctest --test-dir build --output-on-failure -E '^adb-emulator-'
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

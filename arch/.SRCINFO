@@ -1,0 +1,20 @@
+pkgbase = kio-adb
+	pkgdesc = KDE KIO worker for Android devices over ADB
+	pkgver = 0.5.0
+	pkgrel = 1
+	url = https://github.com/deje07/kio-adb
+	arch = x86_64
+	license = LGPL-2.0-or-later
+	makedepends = cmake
+	makedepends = extra-cmake-modules
+	depends = android-tools
+	depends = glibc
+	depends = kio
+	depends = libgcc
+	depends = libstdc++
+	depends = qt6-base
+	optdepends = dolphin: browse Android devices in Dolphin
+	source = kio-adb-0.5.0.tar.gz::https://github.com/deje07/kio-adb/archive/refs/tags/v0.5.0.tar.gz
+	sha256sums = 5be9d962724e8dced489f4ac0b6f98abb133c670ebc93f360fadb27c3733f888
+
+pkgname = kio-adb
