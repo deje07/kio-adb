@@ -12,7 +12,9 @@ Browse and transfer files on connected Android devices from Dolphin and other KD
 
 For Ubuntu 26.04 (and later) it can be downloaded from the [GitHub latest release page](https://github.com/deje07/kio-adb/releases/latest).
 
-## Build on Ubuntu 26.04 LTS
+## Build
+
+### Ubuntu 26.04 LTS
 
 ```sh
 sudo apt install build-essential cmake extra-cmake-modules qt6-base-dev libkf6kio-dev adb
@@ -22,6 +24,23 @@ sudo cmake --install build
 ```
 
 Restart Dolphin after installing the worker.
+
+### Arch-based distributions
+
+From the repository root, use the included [PKGBUILD](arch/PKGBUILD)
+to build and install the tagged release. Run `makepkg` as your regular user.
+
+```sh
+sudo pacman -Syu --needed base-devel
+cd arch
+makepkg --syncdeps --check --install
+```
+
+`makepkg` installs missing dependencies through `pacman` and runs the mock-ADB
+tests without an Android device or emulator. Restart Dolphin after installation.
+
+The package recipe lists x86_64 and ARM64 (`aarch64`). The ARM64 build has
+yet to be tested.
 
 ## Connect and browse
 
