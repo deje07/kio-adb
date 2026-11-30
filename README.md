@@ -25,7 +25,7 @@ sudo cmake --install build
 
 Restart Dolphin after installing the worker.
 
-### Arch-based distributions (x86_64)
+### Arch-based distributions
 
 From the repository root, use the included [PKGBUILD](arch/PKGBUILD)
 to build and install the tagged release. Run `makepkg` as your regular user.
@@ -38,6 +38,9 @@ makepkg --syncdeps --check --install
 
 `makepkg` installs missing dependencies through `pacman` and runs the mock-ADB
 tests without an Android device or emulator. Restart Dolphin after installation.
+
+The package recipe lists x86_64 and ARM64 (`aarch64`). The ARM64 build has
+yet to be tested.
 
 ## Connect and browse
 

@@ -4,6 +4,7 @@ pkgbase = kio-adb
 	pkgrel = 1
 	url = https://github.com/deje07/kio-adb
 	arch = x86_64
+	arch = aarch64
 	license = LGPL-2.0-or-later
 	makedepends = cmake
 	makedepends = extra-cmake-modules
