@@ -43,4 +43,7 @@ if(KIO_ADB_EMULATOR_TEST)
         )
         set_tests_properties(adb-emulator-${action} PROPERTIES TIMEOUT 420 RUN_SERIAL TRUE)
     endforeach()
+
+    get_property(integration_tests DIRECTORY PROPERTY TESTS)
+    set_property(TEST ${integration_tests} APPEND PROPERTY ENVIRONMENT "KDE_HOME_READONLY=1")
 endif()
