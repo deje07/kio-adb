@@ -219,15 +219,21 @@ AdbResult adbPush(const QString &serial, const QString &source, const QString &p
     QByteArray diagnostics;
     const auto readOutput = [&] {
         char buffer[4096];
-        ssize_t count;
-        while ((count = read(fd, buffer, sizeof(buffer))) > 0) {
+        while (true) {
+            const ssize_t count = read(fd, buffer, sizeof(buffer));
+            if (count < 0 && errno == EINTR) {
+                continue;
+            }
+            if (count <= 0) {
+                if (count == 0 || errno != EAGAIN) {
+                    output.setEnabled(false);
+                }
+                return;
+            }
             diagnostics += QByteArray(buffer, count);
             diagnostics = diagnostics.right(64 * 1024);
             idle.start(pushIdleTimeout);
             reportOutput(QByteArray(buffer, count));
-        }
-        if (count == 0 || (errno != EAGAIN && errno != EINTR)) {
-            output.setEnabled(false);
         }
     };
     QObject::connect(&output, &QSocketNotifier::activated, &loop, readOutput);
